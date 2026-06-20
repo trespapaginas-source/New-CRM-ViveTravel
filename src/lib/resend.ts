@@ -2,11 +2,7 @@ import { Resend } from 'resend';
 
 const resendApiKey = process.env.RESEND_API_KEY;
 
-if (!resendApiKey) {
-  throw new Error('Falta la variable de entorno RESEND_API_KEY en .env.local');
-}
-
-export const resend = new Resend(resendApiKey);
+export const resend = resendApiKey ? new Resend(resendApiKey) : null;
 
 interface SendEmailParams {
   to: string;
@@ -25,6 +21,10 @@ export async function sendEmail({
   from = 'onboarding@resend.dev', // Dominio de prueba por defecto
 }: SendEmailParams) {
   try {
+    if (!resend) {
+      console.warn('RESEND_API_KEY no está configurada.');
+      return { success: false, error: 'RESEND_API_KEY no configurada' };
+    }
     const data = await resend.emails.send({
       from,
       to,
